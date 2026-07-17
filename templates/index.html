@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body, html { height: 100%; margin: 0; font-family: Arial; overflow: hidden; }
+        #bg-video { position: fixed; right: 0; bottom: 0; min-width: 100%; min-height: 100%; z-index: -1; object-fit: cover; }
+        .container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; background: rgba(0,0,0,0.6); padding: 30px; border-radius: 15px; text-align: center; }
+        input { display: block; margin: 10px auto; width: 220px; padding: 8px; border-radius: 5px; border: none; }
+        input[type="submit"], button { background: #ff4757; color: white; cursor: pointer; border: none; padding: 10px 20px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <video autoplay loop muted playsinline id="bg-video">
+        <source src="{{ url_for('static', filename='video.mp4') }}" type="video/mp4">
+    </video>
+
+    <div class="container">
+        <h2 id="title">ZChat'e Hoş Geldin</h2>
+        <form id="registerForm">
+            <input type="text" name="username" id="username" placeholder="Kullanıcı Adı" required>
+            <input type="email" name="email" id="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Şifre" required>
+            <input type="submit" value="Kayıt Ol">
+        </form>
+
+        <div id="verifyDiv" style="display:none;">
+            <p>Mailine gelen kodu gir:</p>
+            <input type="text" id="verifyCode" placeholder="6 Haneli Kod">
+            <button onclick="verifyCode()">Onayla</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+            fetch('/register', { method: 'POST', body: formData })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    Swal.fire('Başarılı!', 'Kod mailine gönderildi.', 'success');
+                    document.getElementById('registerForm').style.display = 'none';
+                    document.getElementById('verifyDiv').style.display = 'block';
+                }
+            });
+        });
+
+        function verifyCode() {
+            let formData = new FormData();
+            formData.append('code', document.getElementById('verifyCode').value);
+            formData.append('email', document.getElementById('email').value);
+            
+            fetch('/verify', { method: 'POST', body: formData })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    localStorage.setItem('username', document.getElementById('username').value);
+                    window.location.href = '/chat';
+                } else {
+                    Swal.fire('Hata!', 'Kod yanlış!', 'error');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

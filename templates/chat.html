@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        /* İrlanda Teması: Koyu Yeşil ve Altın/Bronz Vurgular */
+        body, html { height: 100%; margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #004d25, #0a0a0a); color: #f4f4f4; }
+        .container { width: 90%; max-width: 500px; margin: 50px auto; background: rgba(0, 30, 15, 0.85); padding: 25px; border-radius: 20px; border: 1px solid #c5a059; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: #c5a059; margin-top: 0; text-transform: uppercase; letter-spacing: 2px; }
+        #messages { height: 350px; border: 1px solid #006633; overflow-y: scroll; margin-bottom: 15px; padding: 15px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); }
+        .msg-box { margin-bottom: 10px; border-bottom: 1px solid #222; padding-bottom: 5px; }
+        input { width: 70%; padding: 12px; border-radius: 8px; border: none; background: #1a1a1a; color: white; }
+        button { padding: 12px 20px; background: #c5a059; color: #000; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #d4af37; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>ZChat - Celtic Room</h2>
+        <div id="messages"></div>
+        <div style="display: flex; gap: 10px;">
+            <input id="myMsg" placeholder="Mesajını yaz...">
+            <button onclick="sendMsg()">Gönder</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script>
+        var socket = io();
+        var user = localStorage.getItem('username') || "Anonim";
+
+        document.getElementById("myMsg").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMsg();
+        });
+
+        function sendMsg() {
+            var input = document.getElementById('myMsg');
+            if (input.value.trim() !== "") {
+                socket.emit('message', user + ": " + input.value);
+                input.value = '';
+            }
+        }
+
+        socket.on('message', function(msg) {
+            var div = document.createElement('div');
+            div.className = 'msg-box';
+            div.textContent = msg;
+            var msgDiv = document.getElementById('messages');
+            msgDiv.appendChild(div);
+            msgDiv.scrollTop = msgDiv.scrollHeight;
+        });
+    </script>
+</body>
+</html>
